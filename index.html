@@ -17,22 +17,47 @@
       document.head.appendChild(link);
     })();
   </script>
-  <link rel="preload" href="/fonts/江城黑体900W-subset.ttf" as="font" type="font/ttf" crossorigin />
+  <link rel="preload" href="/fonts/江城黑体900W-subset.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/字魂59号-创粗黑-subset.woff2" as="font" type="font/woff2" crossorigin />
   <title data-en="Guangzhou Experimental Secondary School">广州实验中学</title>
-  <link rel="stylesheet" href="/style.css?v=33" />
+  <link rel="stylesheet" href="/style.css?v=34" />
+  <noscript><style>.reveal{opacity:1;transform:none}</style></noscript>
 
   <!-- SEO -->
   <meta name="description" content="广州实验中学官网，介绍学校简介、办学条件与办学理念，展示校本特色与教学资源。">
   <meta name="keywords" content="广州实验中学, 广州中学, 黄埔区中学, 公立学校, 教育资源">
+  <link rel="canonical" href="https://gzsyzx.l.cd/">
+  <meta name="theme-color" content="#10215B">
   <meta property="og:title" content="广州实验中学">
   <meta property="og:description" content="广州实验中学官网，介绍学校简介、办学条件与办学理念。">
   <meta property="og:type" content="website">
+  <meta property="og:url" content="https://gzsyzx.l.cd/">
+  <meta property="og:site_name" content="广州实验中学">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:image" content="https://gzsyzx.l.cd/images/广实鸟瞰图.jpg">
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "EducationalOrganization",
+      "name": "广州实验中学",
+      "alternateName": "Guangzhou Experimental Secondary School",
+      "url": "https://gzsyzx.l.cd/",
+      "logo": "https://gzsyzx.l.cd/images/logo.svg",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "修业路6号",
+        "addressLocality": "广州市黄埔区",
+        "addressRegion": "广东省",
+        "addressCountry": "CN"
+      }
+    }
+  </script>
 </head>
 <body>
   <!-- 校标（仅logo，无导航） -->
   <header class="brand-header">
     <a href="/" class="brand">
-      <img src="/images/校标修改.svg" alt="广州实验中学徽标" />
+      <img src="/images/校标修改.svg" alt="广州实验中学徽标"  width="108" height="108" />
       <div class="brand-text">
         <span class="brand-name">广州实验中学</span>
         <span class="brand-ename">GUANGZHOU EXPERIMENTAL SECONDARY SCHOOL</span>
@@ -45,7 +70,7 @@
     <div class="hero-bg"></div>
     <div class="hero-overlay"></div>
     <div class="hero-content">
-      <h1 class="hero-title" data-en="GZESS">广州实验中学</h1>
+      <h1 class="hero-title" data-en="Guangzhou Experimental Secondary School">广州实验中学</h1>
       <p class="hero-motto">研精覃思<span class="divider"></span>循真至美</p>
     </div>
     <div class="hero-scroll-hint">SCROLL</div>
@@ -127,17 +152,17 @@
       <div class="qr-images">
         <div class="qr-item">
           <a href="https://space.bilibili.com/694776231" target="_blank" rel="noopener">
-            <img src="/images/广州实验中学B站二维码.png" alt="广州实验中学 B站二维码" />
+            <img src="/images/广州实验中学B站二维码.png" alt="广州实验中学 B站二维码"  width="500" height="500" />
             <span data-en="Bilibili">B站主页</span>
           </a>
         </div>
         <div class="qr-item">
-          <img src="/images/广州实验中学公众号二维码.png" alt="广州实验中学 视频号二维码" />
+          <img src="/images/广州实验中学公众号二维码.png" alt="广州实验中学 视频号二维码"  width="500" height="500" />
           <span data-en="WeChat Channels">微信视频号</span>
         </div>
       </div>
       <div class="wifi-notice">
-        <span data-en="School WiFi Password: ">学校无线网络密码：</span><strong>GZSYZX2021</strong><span data-en=" (case-sensitive)">（注意大写）</span>
+        <span data-en="Campus WiFi: ">校内无线网络：</span><span data-en="Please ask the school staff for the password">密码请向学校工作人员咨询</span>
       </div>
     </section>
   </main>
@@ -146,7 +171,7 @@
   <footer>
     <div class="footer-content">
       <div class="footer-brand">
-        <img src="/images/校标修改.svg" alt="校徽" />
+        <img src="/images/校标修改.svg" alt="校徽"  width="108" height="108" />
         <div class="footer-brand-text">
           <h3 data-en="Guangzhou Experimental Secondary School">广州实验中学</h3>
           <p data-en="Co-built by Guangzhou Education Bureau & Huangpu District Government<br>Public Secondary School · Guangdong Standardized School">广州市教育局与黄埔区人民政府共建<br>公办完全中学 · 广东省义务教育标准化学校</p>
@@ -167,17 +192,10 @@
       </div>
     </div>
     <div class="footer-bottom">
-      <span>© 2025 广州实验中学 版权所有 | 校训：研精覃思·循真至美</span>
+      <span>© <span class="copyright-year">2026</span> <span data-en="Guangzhou Experimental Secondary School">广州实验中学</span> <span data-en="All Rights Reserved">版权所有</span> | <span data-en="Motto: ">校训：</span><span data-en="Study Diligently, Pursue Truth &amp; Beauty">研精覃思·循真至美</span></span>
     </div>
   </footer>
 
-  <script src="/script.js?v=29"></script>
-  <script>
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("/sw.js").catch(() => {});
-      });
-    }
-  </script>
+  <script src="/script.js?v=30"></script>
 </body>
 </html>

@@ -8,17 +8,26 @@
   <link rel="icon" type="image/png" sizes="192x192" href="/images/favicon-192.png" />
   <link rel="apple-touch-icon" href="/images/apple-touch-icon.png" />
   <link rel="icon" type="image/svg+xml" href="/images/logo.svg" />
-  <link rel="preload" href="/fonts/江城黑体900W-subset.ttf" as="font" type="font/ttf" crossorigin />
+  <link rel="preload" href="/fonts/江城黑体900W-subset.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/字魂59号-创粗黑-subset.woff2" as="font" type="font/woff2" crossorigin />
   <title data-en="About Us - Guangzhou Experimental Secondary School">学校简介 - 广州实验中学</title>
-  <link rel="stylesheet" href="/style.css?v=33" />
+  <link rel="stylesheet" href="/style.css?v=34" />
+  <noscript><style>.reveal{opacity:1;transform:none}</style></noscript>
   <meta name="description" content="广州实验中学学校简介：公办完全中学，广州实验教育集团旗舰校，黄埔区核心校，总投资超15亿元。">
   <meta name="keywords" content="广州实验中学, 学校简介, 黄埔区中学, 公办完全中学, 广州实验教育集团">
+  <link rel="canonical" href="https://gzsyzx.l.cd/about/">
+  <meta name="theme-color" content="#10215B">
+  <meta property="og:title" content="学校简介 - 广州实验中学">
+  <meta property="og:description" content="广州实验中学学校简介：公办完全中学，广州实验教育集团旗舰校，黄埔区核心校。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://gzsyzx.l.cd/about/">
+  <meta property="og:image" content="https://gzsyzx.l.cd/images/广实鸟瞰图.jpg">
 </head>
 <body>
   <!-- 校标（仅logo，无导航） -->
   <header class="brand-header">
     <a href="/" class="brand">
-      <img src="/images/校标修改.svg" alt="广州实验中学徽标" />
+      <img src="/images/校标修改.svg" alt="广州实验中学徽标"  width="108" height="108" />
       <div class="brand-text">
         <span class="brand-name">广州实验中学</span>
         <span class="brand-ename">GUANGZHOU EXPERIMENTAL SECONDARY SCHOOL</span>
@@ -37,9 +46,9 @@
     </div>
   </section>
 
-  <main>
+  <main class="subpage-main">
     <div class="page-header reveal">
-      <h1 data-en="About Us">学校简介</h1>
+      <h2 data-en="About Us">学校简介</h2>
       <div class="page-line"></div>
     </div>
 
@@ -51,7 +60,7 @@
           <p data-en="Founded in September 2021, the school welcomed its first high school cohort in 2024. As the flagship school of Guangzhou Experimental Education Group and core school of Huangpu Guangzhou Experimental Secondary School Education Group, the school develops rapidly. The first high school cohort ranked top 3 in Huangpu District in multiple subjects in unified exams, with the 2025 external district admission score reaching 691, matching established elite schools. The school's innovative 'Wenqu' curriculum system deeply integrates deep learning with humanities education.">学校创办于2021年9月，2024年迎来首届高中学生。作为广州实验教育集团旗舰校、黄埔广州实验中学教育集团核心校，学校发展势头迅猛，首届高中统考多科稳居黄埔区前三，2025年外区录取线达691分，追平老牌名校。学校独创"问渠"课程体系，深度融合深度教学与人文素养培育，倡导"拒绝空卷"，追求高分与高能并行。</p>
         </div>
         <div class="split-image">
-          <img src="/images/广实鸟瞰图.jpg" alt="广州实验中学鸟瞰图" />
+          <img src="/images/广实鸟瞰图-about.jpg" alt="广州实验中学鸟瞰图" width="1000" height="625" loading="lazy" decoding="async" />
         </div>
       </div>
     </div>
@@ -60,7 +69,7 @@
       <h2 data-en="Principal's Message">校长寄语</h2>
       <div class="content-split">
         <div class="split-image">
-          <img src="/images/张先龙.jpeg" alt="校长张先龙" />
+          <img src="/images/张先龙.jpeg" alt="校长张先龙"  width="805" height="602" loading="lazy" decoding="async" />
         </div>
         <div class="split-text">
           <p style="font-size: 1.1rem; color: var(--color-primary); margin-bottom: 12px;"><strong data-en="Zhang Xianlong">张先龙</strong> · <span data-en="Principal">校长</span></p>
@@ -100,7 +109,7 @@
   <footer>
     <div class="footer-content">
       <div class="footer-brand">
-        <img src="/images/校标修改.svg" alt="校徽" />
+        <img src="/images/校标修改.svg" alt="校徽"  width="108" height="108" />
         <div class="footer-brand-text">
           <h3 data-en="Guangzhou Experimental Secondary School">广州实验中学</h3>
           <p data-en="Co-built by Guangzhou Education Bureau & Huangpu District Government<br>Public Secondary School · Guangdong Standardized School">广州市教育局与黄埔区人民政府共建<br>公办完全中学 · 广东省义务教育标准化学校</p>
@@ -121,17 +130,10 @@
       </div>
     </div>
     <div class="footer-bottom">
-      <span>© 2025 广州实验中学 版权所有 | 校训：研精覃思·循真至美</span>
+      <span>© <span class="copyright-year">2026</span> <span data-en="Guangzhou Experimental Secondary School">广州实验中学</span> <span data-en="All Rights Reserved">版权所有</span> | <span data-en="Motto: ">校训：</span><span data-en="Study Diligently, Pursue Truth &amp; Beauty">研精覃思·循真至美</span></span>
     </div>
   </footer>
 
-  <script src="/script.js?v=29"></script>
-  <script>
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("/sw.js").catch(() => {});
-      });
-    }
-  </script>
+  <script src="/script.js?v=30"></script>
 </body>
 </html>

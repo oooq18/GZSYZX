@@ -8,9 +8,12 @@
   <link rel="icon" type="image/png" sizes="192x192" href="/images/favicon-192.png" />
   <link rel="apple-touch-icon" href="/images/apple-touch-icon.png" />
   <link rel="icon" type="image/svg+xml" href="/images/logo.svg" />
-  <link rel="preload" href="/fonts/江城黑体900W-subset.ttf" as="font" type="font/ttf" crossorigin />
+  <link rel="preload" href="/fonts/江城黑体900W-subset.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/字魂59号-创粗黑-subset.woff2" as="font" type="font/woff2" crossorigin />
   <title data-zh="404 - 页面未找到 | 广州实验中学" data-en="404 - Page Not Found | Guangzhou Experimental Secondary School">404 - 页面未找到 | 广州实验中学</title>
-  <link rel="stylesheet" href="/style.css?v=33" />
+  <link rel="stylesheet" href="/style.css?v=34" />
+  <meta name="robots" content="noindex,follow">
+  <meta name="theme-color" content="#10215B">
   <style>
     .error-page {
       min-height: 100vh;
@@ -32,15 +35,6 @@
     }
     .error-page .brand-header .brand-ename {
       color: var(--color-text-muted) !important;
-    }
-    .error-page .brand-header {
-      background: transparent;
-    }
-    .error-page .brand-header .brand-name {
-      color: var(--color-primary);
-    }
-    .error-page .brand-header .brand-ename {
-      color: var(--color-text-muted);
     }
     .error-bg {
       position: absolute;
@@ -86,7 +80,7 @@
       letter-spacing: 0;
     }
     .error-title {
-      font-family: '江城黑体900W', '字魂59号创粗黑', sans-serif;
+      font-family: '江城黑体', '创粗黑', '微软雅黑', sans-serif;
       font-size: clamp(1.3rem, 4vw, 1.8rem);
       color: var(--color-text);
       margin-bottom: 15px;
@@ -148,7 +142,7 @@
     <!-- 校标头部 -->
     <header class="brand-header">
       <a href="/" class="brand">
-        <img src="/images/校标修改.svg" alt="广州实验中学徽标" />
+        <img src="/images/校标修改.svg" alt="广州实验中学徽标"  width="108" height="108" />
         <div class="brand-text">
           <span class="brand-name">广州实验中学</span>
           <span class="brand-ename">GUANGZHOU EXPERIMENTAL SECONDARY SCHOOL</span>
@@ -160,19 +154,19 @@
     <main class="error-content">
       <!-- 背景校标 -->
       <div class="error-bg">
-        <img src="/images/logo.svg" alt="校标背景" />
+        <img src="/images/logo.svg" alt="校标背景"  width="108" height="108" loading="lazy" decoding="async" />
       </div>
       <div class="error-code">404</div>
       <h1 class="error-title" data-en="Page Not Found">页面未找到</h1>
       <p class="error-desc" data-en="Sorry, the page you are looking for does not exist or has been moved. Please check the URL or return to the homepage.">抱歉，您访问的页面不存在或已被移动。请检查网址是否正确，或返回首页继续浏览。</p>
-      <a href="/" class="error-btn" data-en="Back to Home"><span class="arrow">←</span>返回首页</a>
+      <a href="/" class="error-btn"><span class="arrow">←</span><span data-en="Back to Home">返回首页</span></a>
     </main>
 
     <!-- 页脚 -->
     <footer>
       <div class="footer-content">
         <div class="footer-brand">
-          <img src="/images/校标修改.svg" alt="校徽" />
+          <img src="/images/校标修改.svg" alt="校徽"  width="108" height="108" />
           <div class="footer-brand-text">
             <h3 data-en="Guangzhou Experimental Secondary School">广州实验中学</h3>
             <p data-en="Co-built by Guangzhou Education Bureau & Huangpu District Government">广州市教育局与黄埔区人民政府共建</p>
@@ -188,17 +182,17 @@
         </div>
         <div class="footer-col">
           <h4 data-en="Contact Us">联系我们</h4>
-          <p>广州市黄埔区修业路6号</p>
+          <p data-en="No.6 Xiuye Road, Huangpu District, Guangzhou">广州市黄埔区修业路6号</p>
           <p data-en="Public Secondary School">公办完全中学</p>
           <p data-en="Founded in 2021">创办于2021年</p>
         </div>
       </div>
       <div class="footer-bottom">
-        <p>© 2025 <span data-en="Guangzhou Experimental Secondary School">广州实验中学</span> <span data-en="All Rights Reserved">版权所有</span> | <span data-en="Motto:">校训：</span>研精覃思 循真至美</p>
+        <p>© <span class="copyright-year">2026</span> <span data-en="Guangzhou Experimental Secondary School">广州实验中学</span> <span data-en="All Rights Reserved">版权所有</span> | <span data-en="Motto: ">校训：</span><span data-en="Study Diligently, Pursue Truth &amp; Beauty">研精覃思 循真至美</span></p>
       </div>
     </footer>
   </div>
 
-  <script src="/script.js?v=29"></script>
+  <script src="/script.js?v=30"></script>
 </body>
 </html>

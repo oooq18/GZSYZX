@@ -127,6 +127,26 @@
   const newsGrid = document.getElementById('newsGrid');
   if (newsGrid) {
     const MAX_ARTICLES = 1;
+    const CACHE_KEY = 'gzsyzx_news_cache_v2';
+    const CACHE_EXPIRE = 30 * 60 * 1000;
+    // 清掉旧版缓存（旧版 thumb 是微信远程图，会触发防盗链占位图）
+    try { localStorage.removeItem('gzsyzx_news_cache'); } catch (e) {}
+
+    function escapeHtml(value) {
+      return String(value == null ? '' : value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function safeLink(value) {
+      const url = String(value || '').trim();
+      if (!url) return '';
+      if (/^https?:\/\//i.test(url) || url.startsWith('/')) return url;
+      return '';
+    }
 
     function renderNews(articles) {
       if (!articles || articles.length === 0) {
@@ -134,14 +154,17 @@
         return;
       }
       newsGrid.innerHTML = articles.map(a => {
-        const thumbUrl = a.thumb || '';
+        // 只使用站内缩略图，避免微信图片防盗链占位图（"此图片来自微信公众号..."）
+        const thumbUrl = (a.thumb && a.thumb.startsWith('/')) ? a.thumb : '';
+        const href = safeLink(a.link) || '#';
+        const title = escapeHtml(a.title);
         return `
-        <a href="${a.link}" target="_blank" rel="noopener" class="news-card">
-          ${thumbUrl ? `<img class="news-card-thumb" data-src="${thumbUrl}" alt="${a.title}" referrerpolicy="no-referrer" onerror="this.style.display='none'" />` : ''}
+        <a href="${escapeHtml(href)}" target="_blank" rel="noopener" class="news-card">
+          ${thumbUrl ? `<img class="news-card-thumb" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="${escapeHtml(thumbUrl)}" alt="${title}" referrerpolicy="no-referrer" onerror="this.style.display='none'" />` : ''}
           <div class="news-card-body">
-            ${a.date ? `<div class="news-card-date">${a.date}</div>` : ''}
-            <h3 class="news-card-title">${a.title}</h3>
-            ${a.desc ? `<p class="news-card-desc">${a.desc}</p>` : ''}
+            ${a.date ? `<div class="news-card-date">${escapeHtml(a.date)}</div>` : ''}
+            <h3 class="news-card-title">${title}</h3>
+            ${a.desc ? `<p class="news-card-desc">${escapeHtml(a.desc)}</p>` : ''}
           </div>
         </a>`;
       }).join('');
@@ -149,10 +172,11 @@
       if (window.observeLazyImages) {
         window.observeLazyImages(newsGrid);
       }
+      // 新闻图同样支持“点图看大图、点文字跳原文”
+      if (window.bindLightboxImages) {
+        window.bindLightboxImages();
+      }
     }
-
-    const CACHE_KEY = 'gzsyzx_news_cache';
-    const CACHE_EXPIRE = 30 * 60 * 1000;
 
     function getCache() {
       try {
@@ -176,38 +200,58 @@
     function isSameArticles(a, b) {
       if (!a || !b || a.length !== b.length) return false;
       for (let i = 0; i < a.length; i++) {
-        if (a[i].link !== b[i].link) return false;
+        const x = a[i] || {};
+        const y = b[i] || {};
+        if (x.link !== y.link || x.title !== y.title || x.date !== y.date ||
+            x.desc !== y.desc || x.thumb !== y.thumb) {
+          return false;
+        }
       }
       return true;
     }
 
     async function loadNews() {
       const cache = getCache();
-      // 有缓存：先立即显示缓存
-      if (cache && cache.articles.length > 0) {
+      const cacheFresh = cache && cache.articles.length > 0 &&
+        (Date.now() - cache.time) < CACHE_EXPIRE;
+
+      // 缓存新鲜：先立即显示；过期则先显示加载态，避免展示过时内容
+      if (cacheFresh) {
         renderNews(cache.articles);
       } else {
         newsGrid.innerHTML = '<div class="news-loading">正在加载最新文章...</div>';
       }
+
       // 读取静态 news.json
+      let timer = null;
       try {
-        const res = await fetch('/news.json', { cache: 'no-cache', signal: AbortSignal.timeout(8000) });
+        const options = { cache: 'no-cache' };
+        if (typeof AbortController !== 'undefined') {
+          const controller = new AbortController();
+          options.signal = controller.signal;
+          timer = setTimeout(() => controller.abort(), 8000);
+        }
+        const res = await fetch('/news.json', options);
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const data = await res.json();
         const articles = (data.articles || []).slice(0, MAX_ARTICLES);
         if (articles.length > 0) {
-          // 和缓存对比，有变化才更新
+          // 和缓存逐字段对比，标题/摘要/封面变化也要更新
           if (!isSameArticles(articles, cache?.articles)) {
             renderNews(articles);
-            setCache(articles);
           }
+          setCache(articles);
         }
       } catch (e) {
         console.warn('新闻读取失败:', e.message);
-        // 读取失败但有缓存的话保持缓存显示，不报错
-        if (!cache || cache.articles.length === 0) {
+        // 读取失败时退回缓存（即使已过期），没有缓存才显示暂无文章
+        if (cache && cache.articles.length > 0) {
+          renderNews(cache.articles);
+        } else {
           newsGrid.innerHTML = '<div class="news-error">暂无文章</div>';
         }
+      } finally {
+        if (timer) clearTimeout(timer);
       }
     }
 
@@ -218,7 +262,7 @@
   (function initLightbox() {
     const overlay = document.createElement('div');
     overlay.className = 'lightbox-overlay';
-    overlay.innerHTML = '<img class="lightbox-img" src="" alt="" />';
+    overlay.innerHTML = '<img class="lightbox-img" alt="" />';
     document.body.appendChild(overlay);
 
     const lightboxImg = overlay.querySelector('.lightbox-img');
@@ -294,7 +338,7 @@
       setTimeout(() => {
         document.body.style.overflow = '';
         window.scrollTo(0, scrollPos);
-        lightboxImg.src = '';
+        lightboxImg.removeAttribute('src');
         lightboxImg.style.left = '';
         lightboxImg.style.top = '';
         lightboxImg.style.width = '';
@@ -325,6 +369,7 @@
     }
 
     bindImages();
+    window.bindLightboxImages = bindImages;
     setTimeout(bindImages, 2000);
   })();
 
@@ -353,7 +398,8 @@
       const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
 
       let nextHoliday = null;
-      for (const h of holidays) {
+      const sortedHolidays = holidays.slice().sort((a, b) => String(a.date).localeCompare(String(b.date)));
+      for (const h of sortedHolidays) {
         const hDate = new Date(h.date + 'T00:00:00');
         if (hDate >= today) {
           nextHoliday = h;
@@ -395,7 +441,8 @@
       if (eventEl) eventEl.textContent = '距' + nextHoliday.name;
       if (daysEl) daysEl.textContent = value;
       if (unitEl) unitEl.textContent = unit;
-      if (enEventEl) enEventEl.textContent = 'THE ' + nextHoliday.en.toUpperCase() + ' WILL COME';
+      const enName = String(nextHoliday.en || nextHoliday.name || '');
+      if (enEventEl) enEventEl.textContent = 'THE ' + enName.toUpperCase() + ' WILL COME';
       if (enDaysEl) enDaysEl.textContent = value;
       if (enUnitEl) enUnitEl.textContent = enUnit;
 
@@ -417,59 +464,83 @@
     render(fallbackHolidays);
 
     // 从免费CDN加载节假日数据（holiday-calendar项目，jsDelivr，无需key）
-    const cacheKey = 'gzsyzx_holidays_2026';
-    const now = Date.now();
-    const cached = localStorage.getItem(cacheKey);
+    // 同时取当年和下一年，避免跨年后倒计时没有数据
+    const CACHE_KEY = 'gzsyzx_holidays_v3';
+    const API_BASE = 'https://cdn.jsdelivr.net/gh/cg-zhou/holiday-calendar@main/data/CN/';
+
+    function readCache() {
+      try {
+        const raw = localStorage.getItem(CACHE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed.data) || !parsed.time) return null;
+        return parsed;
+      } catch (e) { return null; }
+    }
+
+    function writeCache(data) {
+      try {
+        localStorage.setItem(CACHE_KEY, JSON.stringify({ data: data, time: Date.now() }));
+      } catch (e) {}
+    }
+
+    function normalizeYear(data) {
+      const seen = Object.create(null);
+      const list = [];
+      (data.dates || []).forEach(d => {
+        if (d.type !== 'public_holiday' || !d.name_cn || !d.date) return;
+        const key = d.name_cn + '|' + d.date.slice(0, 4);
+        if (seen[key]) return;
+        seen[key] = true;
+        list.push({ name: d.name_cn, en: d.name_en || d.name_cn, date: d.date });
+      });
+      return list;
+    }
+
+    function mergeWithFallback(list) {
+      const seen = Object.create(null);
+      const merged = [];
+      list.forEach(h => {
+        const key = h.name + '|' + String(h.date).slice(0, 4);
+        if (seen[key]) return;
+        seen[key] = true;
+        merged.push(h);
+      });
+      fallbackHolidays.forEach(h => {
+        const key = h.name + '|' + h.date.slice(0, 4);
+        if (seen[key]) return;
+        seen[key] = true;
+        merged.push(h);
+      });
+      return merged.sort((a, b) => String(a.date).localeCompare(String(b.date)));
+    }
+
+    function fetchYear(year) {
+      return fetch(API_BASE + year + '.json')
+        .then(r => r.ok ? r.json() : null)
+        .then(data => data ? normalizeYear(data) : [])
+        .catch(() => []);
+    }
 
     function loadFromAPI() {
       const year = new Date().getFullYear();
-      const url = 'https://cdn.jsdelivr.net/gh/cg-zhou/holiday-calendar@main/data/CN/' + year + '.json';
-      fetch(url)
-        .then(r => r.json())
-        .then(data => {
-          // 提取每个假期的第一天（去重）
-          const seen = {};
-          const apiHolidays = [];
-          for (const d of data.dates) {
-            if (d.type === 'public_holiday' && !seen[d.name_cn]) {
-              seen[d.name_cn] = true;
-              apiHolidays.push({ name: d.name_cn, en: d.name_en, date: d.date });
-            }
-          }
-          // 加上2027年兜底
-          if (year === 2026) {
-            apiHolidays.push(
-              { name: '元旦', en: "New Year's Day", date: '2027-01-01' },
-              { name: '春节', en: 'Spring Festival', date: '2027-02-06' },
-              { name: '清明节', en: 'Qingming Festival', date: '2027-04-05' },
-              { name: '劳动节', en: 'Labour Day', date: '2027-05-01' },
-              { name: '端午节', en: 'Dragon Boat Festival', date: '2027-06-09' },
-              { name: '中秋节', en: 'Mid-Autumn Festival', date: '2027-09-15' },
-              { name: '国庆节', en: 'National Day', date: '2027-10-01' }
-            );
-          }
-          currentHolidays = apiHolidays;
-          localStorage.setItem(cacheKey, JSON.stringify({ data: apiHolidays, time: now }));
-          render(apiHolidays);
+      Promise.all([fetchYear(year), fetchYear(year + 1)])
+        .then(results => {
+          const merged = mergeWithFallback(results[0].concat(results[1]));
+          if (!merged.length) return;
+          currentHolidays = merged;
+          writeCache(merged);
+          render(merged);
         })
         .catch(() => {
-          // 加载失败用兜底，不处理
+          // 加载失败时继续用兜底数据
         });
     }
 
-    if (cached) {
-      try {
-        const parsed = JSON.parse(cached);
-        // 缓存1天
-        if (now - parsed.time < 86400000) {
-          currentHolidays = parsed.data;
-          render(parsed.data);
-        } else {
-          loadFromAPI();
-        }
-      } catch (e) {
-        loadFromAPI();
-      }
+    const cached = readCache();
+    if (cached && (Date.now() - cached.time) < 86400000) {
+      currentHolidays = cached.data;
+      render(cached.data);
     } else {
       loadFromAPI();
     }
@@ -483,20 +554,33 @@
     setInterval(() => render(currentHolidays), 60000);
   })();
 
+  /* ===== Service Worker 注册（所有页面统一） ===== */
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js').then((reg) => reg.update()).catch(() => {});
+    });
+  }
+
+  /* ===== 版权年份自动更新 ===== */
+  document.querySelectorAll('.copyright-year').forEach(el => {
+    el.textContent = new Date().getFullYear();
+  });
+
   /* ===== 语言切换 ===== */
   (function initLangSwitch() {
     // 每次打开都检测系统语言：非中文一律用英文
     const sysLang = (navigator.language || navigator.userLanguage || 'zh').toLowerCase();
     let currentLang = sysLang.startsWith('zh') ? 'zh' : 'en';
 
-    // 创建切换按钮，放到页脚
+    // 创建切换按钮，放到页脚版权行内，避免出现在版权下方多一条分隔线
     const footer = document.querySelector('footer');
+    const footerBottom = footer && footer.querySelector('.footer-bottom');
     let switcher;
     if (footer) {
       const langWrap = document.createElement('div');
       langWrap.className = 'footer-lang';
       langWrap.innerHTML = '<span>Language</span><div class="lang-switch"><button data-lang="zh" class="' + (currentLang === 'zh' ? 'active' : '') + '">中</button><button data-lang="en" class="' + (currentLang === 'en' ? 'active' : '') + '">EN</button></div>';
-      footer.appendChild(langWrap);
+      (footerBottom || footer).appendChild(langWrap);
       switcher = langWrap.querySelector('.lang-switch');
     } else {
       // 兜底：放body

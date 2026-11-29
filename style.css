@@ -7,16 +7,7 @@
 /* 中文主力：字魂创粗黑 */
 @font-face {
   font-family: '创粗黑';
-  src: url('fonts/字魂59号-创粗黑.ttf') format('truetype');
-  font-weight: normal;
-  font-style: normal;
-  font-display: swap;
-}
-
-/* 中文细体：字魂创细黑 */
-@font-face {
-  font-family: '创细黑';
-  src: url('fonts/字魂57号-创细黑.ttf') format('truetype');
+  src: url('fonts/字魂59号-创粗黑-subset.woff2') format('woff2');
   font-weight: normal;
   font-style: normal;
   font-display: swap;
@@ -25,7 +16,7 @@
 /* 英文&数字主力：Rajdhani Medium */
 @font-face {
   font-family: 'Rajdhani';
-  src: url('fonts/Rajdhani Medium.otf') format('opentype');
+  src: url('fonts/Rajdhani-Medium-subset.woff2') format('woff2');
   font-weight: 500;
   font-style: normal;
   font-display: swap;
@@ -34,7 +25,7 @@
 /* 倒计时数字：DIN 1451 */
 @font-face {
   font-family: 'DIN1451';
-  src: url('fonts/DIN 1451 LT W06 Mittelschrift.otf') format('opentype');
+  src: url('fonts/DIN1451-subset.woff2') format('woff2');
   font-weight: normal;
   font-style: normal;
   font-display: swap;
@@ -44,19 +35,21 @@
   font-family: 'DIN 1451 LT W06 Mittelschrift';
   font-style: normal;
   font-weight: 100;
-  src: url('fonts/DIN 1451 LT W06 Mittelschrift.otf') format('opentype');
+  src: url('fonts/DIN1451-subset.woff2') format('woff2');
+  font-display: swap;
 }
 @font-face {
   font-family: '字魂59号-创粗黑';
   font-style: normal;
   font-weight: 100;
-  src: url('fonts/字魂59号-创粗黑.ttf') format('truetype');
+  src: url('fonts/字魂59号-创粗黑-subset.woff2') format('woff2');
+  font-display: swap;
 }
 
-/* 首页大标题：江城黑体 900W（子集版，46KB） */
+/* 首页大标题：江城黑体 900W（子集版，woff2） */
 @font-face {
   font-family: '江城黑体';
-  src: url('fonts/江城黑体900W-subset.ttf') format('truetype');
+  src: url('fonts/江城黑体900W-subset.woff2') format('woff2');
   font-weight: 900;
   font-style: normal;
   font-display: swap;
@@ -86,7 +79,6 @@
   --radius-lg: 20px;
   --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   --font-title: '创粗黑', '微软雅黑', 'Microsoft YaHei', sans-serif;
-  --font-subtitle: '创细黑', '微软雅黑', 'Microsoft YaHei', sans-serif;
   --font-english: 'Rajdhani', 'DIN1451', 'Microsoft YaHei', sans-serif;
   --font-number: 'DIN1451', 'Rajdhani', 'Microsoft YaHei', sans-serif;
   --font-body: '微软雅黑', 'Microsoft YaHei', 'PingFang SC', 'Helvetica Neue', Arial, sans-serif;
@@ -580,7 +572,7 @@ main {
 }
 
 /* 副页内的feature-grid间距统一为48px */
-main .feature-grid {
+.subpage-main .feature-grid {
   margin-bottom: 48px;
 }
 
@@ -963,7 +955,8 @@ main .feature-grid {
   position: relative;
 }
 
-.page-header h1 {
+.page-header h1,
+.page-header h2 {
   font-size: clamp(2rem, 4vw, 2.8rem);
   color: var(--color-primary);
   margin-bottom: 14px;
@@ -1258,6 +1251,11 @@ footer::after {
   font-size: 0.85rem;
   color: rgba(255,255,255,0.35);
   position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 18px;
   z-index: 1;
   letter-spacing: 1px;
 }
@@ -1656,10 +1654,10 @@ img.lazy-img.loaded {
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 12px;
-  padding: 12px 0 0;
-  border-top: 1px solid rgba(255,255,255,0.1);
-  margin-top: 16px;
+  gap: 8px;
+  padding: 0;
+  border-top: none;
+  margin: 0;
 }
 .footer-lang span {
   font-size: 0.75rem;
@@ -1744,5 +1742,29 @@ img.lazy-img.loaded {
   }
   .we-stage-role {
     font-size: 150%;
+  }
+}
+
+/* ===== 英文模式：首页主标题用全称，避免 GZESS 缩写 ===== */
+html[lang="en"] .hero-home .hero-title {
+  font-size: clamp(1.3rem, 4vw, 3.4rem);
+  white-space: normal;
+  letter-spacing: 1px;
+  line-height: 1.2;
+}
+
+/* ===== 尊重系统的减少动态效果设置 ===== */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
   }
 }

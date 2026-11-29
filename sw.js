@@ -1,9 +1,9 @@
 /* 广州实验中学官网 Service Worker */
-const CACHE_VERSION = 'gzsyzx-v2';
+const CACHE_VERSION = 'gzsyzx-v3';
 const CORE_ASSETS = [
   '/',
-  '/style.css',
-  '/script.js',
+  '/style.css?v=34',
+  '/script.js?v=30',
   '/news.json',
   '/images/校标修改.svg'
 ];
@@ -33,17 +33,35 @@ self.addEventListener('fetch', (event) => {
   const { request } = event;
   const url = new URL(request.url);
 
-  // 只缓存同源GET请求
+  // 只处理同源GET请求
   if (request.method !== 'GET' || url.origin !== self.location.origin) return;
 
   // HTML页面：网络优先，失败回退缓存
   if (request.mode === 'navigate' || request.headers.get('accept')?.includes('text/html')) {
     event.respondWith(
       fetch(request).then((response) => {
-        const clone = response.clone();
-        caches.open(CACHE_VERSION).then((cache) => cache.put(request, clone));
+        if (response && response.ok) {
+          const clone = response.clone();
+          caches.open(CACHE_VERSION).then((cache) => cache.put(request, clone));
+        }
         return response;
       }).catch(() => caches.match(request).then((cached) => cached || caches.match('/')))
+    );
+    return;
+  }
+
+  // news.json：网络优先，确保新闻更新立即生效，失败回退缓存
+  if (url.pathname === '/news.json' || url.pathname.endsWith('.json')) {
+    event.respondWith(
+      fetch(request).then((response) => {
+        if (response && response.ok) {
+          const clone = response.clone();
+          caches.open(CACHE_VERSION).then((cache) => cache.put(request, clone));
+        }
+        return response;
+      }).catch(() => caches.match(request).then((cached) => cached || new Response('{"articles":[]}', {
+        headers: { 'Content-Type': 'application/json; charset=utf-8' }
+      })))
     );
     return;
   }

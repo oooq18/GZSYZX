@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex,nofollow">
   <title>SYSTEM TERMINAL</title>
   <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="/images/favicon-192.png" />
@@ -13,18 +14,13 @@
 
     @font-face {
       font-family: '江城黑体';
-      src: url('/fonts/江城黑体900W-subset.ttf') format('truetype');
+      src: url('/fonts/江城黑体900W-subset.woff2') format('woff2');
       font-weight: 900;
       font-display: swap;
     }
     @font-face {
       font-family: '创粗黑';
-      src: url('/fonts/字魂59号-创粗黑.ttf') format('truetype');
-      font-display: swap;
-    }
-    @font-face {
-      font-family: '创细黑';
-      src: url('/fonts/字魂57号-创细黑.ttf') format('truetype');
+      src: url('/fonts/字魂59号-创粗黑-subset.woff2') format('woff2');
       font-display: swap;
     }
     @font-face {
@@ -618,7 +614,7 @@
         inp.addEventListener('input', checkLogin);
         inp.addEventListener('keyup', checkLogin);
       }
-      setInterval(checkLogin, 100);
+      checkLogin();
     });
 
     function updateClock() {
@@ -811,7 +807,7 @@
       '/images/G校标修改.svg','/images/logo.svg','/images/体育场.jpeg','/images/初升高QQ群.png','/images/图书馆1.jpeg','/images/图书馆2.jpeg',
       '/images/图书馆3.jpeg','/images/图书馆4.jpeg','/images/奉献.jpeg','/images/宿舍1.jpeg','/images/宿舍2.jpeg','/images/宿舍楼2.jpeg',
       '/images/宿舍楼.jpeg','/images/广实足球场.jpeg','/images/广实鸟瞰图.jpg','/images/广州实验中学B站二维码.png','/images/广州实验中学公众号二维码.png',
-      '/images/广州实验中学加校标.svg','/images/张先龙.jpeg','/images/探索.jpeg','/images/教室.png','/images/校园装饰书法.jpeg','/images/校标修改.svg',
+      '/images/广州实验中学加校标.svg','/images/张先龙.jpeg','/images/探索.jpeg','/images/教室.jpg','/images/校园装饰书法.jpeg','/images/校标修改.svg',
       '/images/校门口.jpeg','/images/楼梯间.jpeg','/images/游泳馆（效果图）.jpeg','/images/爱国.jpeg','/images/食堂1.jpeg','/images/食堂2.jpeg'
     ];
 
@@ -829,7 +825,13 @@
       refreshSW();
     }
 
+    let cachedImgBlobUrls = [];
+
     async function refreshCachedImages() {
+      // 释放上一轮预览创建的 blob URL，避免内存持续增长
+      cachedImgBlobUrls.forEach((u) => URL.revokeObjectURL(u));
+      cachedImgBlobUrls = [];
+
       const badge = document.getElementById('cachedImgBadge');
       const content = document.getElementById('cachedImgContent');
 
@@ -860,7 +862,9 @@
             try {
               const res = await cache.match(req);
               const blob = await res.blob();
-              images.push({ url, blobUrl: URL.createObjectURL(blob) });
+              const blobUrl = URL.createObjectURL(blob);
+              cachedImgBlobUrls.push(blobUrl);
+              images.push({ url, blobUrl });
             } catch(e) {}
           }
         }
@@ -954,9 +958,8 @@
     function initFontPreview() {
       const content = document.getElementById('fontContent');
       const fonts = [
-        { name: '江城黑体 900W (子集)', family: "'江城黑体', sans-serif", file: '江城黑体900W-subset.ttf' },
-        { name: '字魂59号-创粗黑', family: "'创粗黑', sans-serif", file: '字魂59号-创粗黑.ttf' },
-        { name: '字魂57号-创细黑', family: "'创细黑', sans-serif", file: '字魂57号-创细黑.ttf' },
+        { name: '江城黑体 900W (子集)', family: "'江城黑体', sans-serif", file: '江城黑体900W-subset.woff2' },
+        { name: '字魂59号-创粗黑 (子集)', family: "'创粗黑', sans-serif", file: '字魂59号-创粗黑-subset.woff2' },
         { name: 'DIN 1451 Mittelschrift', family: "'DIN1451', monospace", file: 'DIN 1451 LT W06 Mittelschrift.otf' },
         { name: 'Rajdhani Medium', family: "'Rajdhani', sans-serif", file: 'Rajdhani Medium.otf' },
         { name: 'Share Tech Mono (等宽)', family: "'Share Tech Mono', monospace", file: 'Google Fonts' },
