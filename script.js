@@ -164,15 +164,18 @@
         const thumbUrl = (a.thumb && a.thumb.startsWith('/')) ? a.thumb : '';
         const href = safeLink(a.link) || '#';
         const title = escapeHtml(a.title);
+        // 图片和文字分开：点图片只开灯箱，点文字才跳原文
         return `
-        <a href="${escapeHtml(href)}" target="_blank" rel="noopener" class="news-card">
-          ${thumbUrl ? `<img class="news-card-thumb" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="${escapeHtml(thumbUrl)}" alt="${title}" referrerpolicy="no-referrer" onerror="this.style.display='none'" />` : ''}
-          <div class="news-card-body">
-            ${a.date ? `<div class="news-card-date">${escapeHtml(a.date)}</div>` : ''}
-            <h3 class="news-card-title">${title}</h3>
-            ${a.desc ? `<p class="news-card-desc">${escapeHtml(a.desc)}</p>` : ''}
-          </div>
-        </a>`;
+        <div class="news-card">
+          ${thumbUrl ? `<div class="news-card-media"><img class="news-card-thumb" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="${escapeHtml(thumbUrl)}" alt="${title}" referrerpolicy="no-referrer" onerror="this.style.display='none'" /></div>` : ''}
+          <a class="news-card-link" href="${escapeHtml(href)}" target="_blank" rel="noopener">
+            <div class="news-card-body">
+              ${a.date ? `<div class="news-card-date">${escapeHtml(a.date)}</div>` : ''}
+              <h3 class="news-card-title">${title}</h3>
+              ${a.desc ? `<p class="news-card-desc">${escapeHtml(a.desc)}</p>` : ''}
+            </div>
+          </a>
+        </div>`;
       }).join('');
       // 处理动态生成的懒加载图片
       if (window.observeLazyImages) {

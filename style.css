@@ -800,12 +800,32 @@ main {
   border-color: var(--color-accent);
 }
 
+.news-card-media {
+  display: block;
+  overflow: hidden;
+  background: var(--color-bg);
+  cursor: zoom-in;
+}
+
 .news-card-thumb {
   width: 100%;
   aspect-ratio: 16 / 9;
   object-fit: cover;
   display: block;
   background: var(--color-bg);
+}
+
+.news-card-link {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  text-decoration: none;
+  color: inherit;
+}
+
+.news-card-link:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 4px;
 }
 
 .news-card-body {
