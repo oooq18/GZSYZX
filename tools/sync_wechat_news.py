@@ -428,12 +428,22 @@ def load_existing(path: Path) -> List[Dict[str, Any]]:
         return []
 
 
-def write_news(path: Path, articles: List[Dict[str, Any]]) -> None:
+def write_news(path: Path, articles: List[Dict[str, Any]]) -> bool:
+    """返回是否真的写入了；文章没变化时不改动 updated 时间，避免每天产生空提交。"""
+    if path.exists():
+        try:
+            old = json.loads(path.read_text(encoding="utf-8"))
+            if isinstance(old, dict) and old.get("articles") == articles:
+                return False
+        except Exception:
+            pass
+
     payload = {
         "updated": datetime.now(CST).strftime("%Y-%m-%d %H:%M"),
         "articles": articles,
     }
     path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return True
 
 
 def main() -> int:
@@ -482,7 +492,9 @@ def main() -> int:
         images_dir=images_dir,
         timeout=args.timeout,
     )
-    write_news(news_path, articles)
+    if not write_news(news_path, articles):
+        log(f"{news_path} 没有变化，跳过写入")
+        return 0
     log(f"已写入 {news_path}，共 {len(articles)} 篇")
     for article in articles:
         log(f"  {article.get('date','')}  {article.get('title','')}")
