@@ -1,9 +1,9 @@
 /* 广州实验中学官网 Service Worker */
-const CACHE_VERSION = 'gzsyzx-v3';
+const CACHE_VERSION = 'gzsyzx-v4';
 const CORE_ASSETS = [
   '/',
   '/style.css?v=34',
-  '/script.js?v=30',
+  '/script.js?v=31',
   '/news.json',
   '/images/校标修改.svg'
 ];

@@ -148,8 +148,14 @@
       return '';
     }
 
+    function normalizeArticles(value) {
+      if (!Array.isArray(value)) return [];
+      return value.filter(item => item && typeof item === 'object');
+    }
+
     function renderNews(articles) {
-      if (!articles || articles.length === 0) {
+      articles = normalizeArticles(articles);
+      if (articles.length === 0) {
         newsGrid.innerHTML = '<div class="news-error">暂无文章</div>';
         return;
       }
@@ -173,8 +179,13 @@
         window.observeLazyImages(newsGrid);
       }
       // 新闻图同样支持“点图看大图、点文字跳原文”
+      // 灯箱初始化在同一轮脚本末尾，缓存命中时这里可能还没挂上，延后到下一轮再绑
       if (window.bindLightboxImages) {
         window.bindLightboxImages();
+      } else {
+        setTimeout(() => {
+          if (window.bindLightboxImages) window.bindLightboxImages();
+        }, 0);
       }
     }
 
@@ -183,7 +194,7 @@
         const raw = localStorage.getItem(CACHE_KEY);
         if (!raw) return null;
         const data = JSON.parse(raw);
-        if (!data.articles || !data.time) return null;
+        if (!Array.isArray(data.articles) || !data.time) return null;
         return data;
       } catch (e) { return null; }
     }
@@ -234,7 +245,9 @@
         const res = await fetch('/news.json', options);
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const data = await res.json();
-        const articles = (data.articles || []).slice(0, MAX_ARTICLES);
+        const articles = normalizeArticles(data.articles)
+          .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')))
+          .slice(0, MAX_ARTICLES);
         if (articles.length > 0) {
           // 和缓存逐字段对比，标题/摘要/封面变化也要更新
           if (!isSameArticles(articles, cache?.articles)) {
